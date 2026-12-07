@@ -1,0 +1,15 @@
+[package]
+name = "owncommit-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CLI and Git hook runner for OwnCommit"
+
+[[bin]]
+name = "owncommit"
+path = "src/main.rs"
+
+[dependencies]
+owncommit-core = { path = "../owncommit-core" }
+serde.workspace = true
+serde_json.workspace = true

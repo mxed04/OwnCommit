@@ -1,0 +1,19 @@
+id = "github-copilot-identity"
+tool = "github-copilot"
+display_name = "GitHub Copilot"
+version = "0.2.0"
+source_url = "https://code.visualstudio.com/docs/copilot/overview"
+author_pattern = '(?:\bgithub\s+copilot\b|\bcopilot-swe-agent\[bot\]|<[^>]*copilot[^>]*@users\.noreply\.github\.com>|\bcopilot\b.*<[^>]*noreply@github\.com>)'
+trailer_pattern = '(?:\bgithub\s+copilot\b|\bcopilot-swe-agent\[bot\]|<[^>]*copilot[^>]*@users\.noreply\.github\.com>|\bcopilot\b.*<[^>]*noreply@github\.com>)'
+config_paths = [
+  ".vscode/settings.json",
+  "~/.config/Code/User/settings.json",
+]
+disable_instructions = 'In VS Code settings.json (.vscode/settings.json or user settings.json), set "git.addAICoAuthor": "off" and "github.copilot.advanced": { "coAuthoredBy": false }.'
+disable_snippet = '''
+{
+  "git.addAICoAuthor": "off",
+  "github.copilot.advanced": {
+    "coAuthoredBy": false
+  }
+}'''

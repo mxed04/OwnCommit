@@ -1,0 +1,16 @@
+id = "aider-identity"
+tool = "aider"
+display_name = "Aider"
+version = "0.2.0"
+source_url = "https://aider.chat/docs/git.html"
+author_pattern = '(?:\(aider\)|<[^>]*@aider\.dev>|\baider\s*\([^)]+\)|\baider\[bot\])'
+trailer_pattern = '(?:<[^>]*@aider\.dev>|\baider\s*\([^)]+\)|\baider\[bot\])'
+config_paths = [
+  ".aider.conf.yml",
+  "~/.aider.conf.yml",
+]
+disable_instructions = "In .aider.conf.yml or ~/.aider.conf.yml (or via CLI flags), set attribute-author: false, attribute-committer: false, and attribute-co-authored-by: false."
+disable_snippet = '''
+attribute-author: false
+attribute-committer: false
+attribute-co-authored-by: false'''

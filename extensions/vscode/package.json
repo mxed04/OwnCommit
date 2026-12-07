@@ -1,0 +1,192 @@
+{
+  "name": "owncommit-vscode",
+  "displayName": "OwnCommit",
+  "description": "Keep Git commit and contributor attribution accurate across AI coding assistants in VS Code, Cursor, Antigravity, and Windsurf.",
+  "version": "1.5.0",
+  "publisher": "owncommit",
+  "license": "MIT",
+  "icon": "resources/icon.png",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "commit",
+    "attribution",
+    "ai",
+    "claude",
+    "copilot",
+    "cursor",
+    "windsurf",
+    "antigravity",
+    "hooks"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "owncommit.showMenu",
+        "title": "Show Control Menu",
+        "category": "OwnCommit",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "owncommit.openDashboard",
+        "title": "Open Dashboard",
+        "category": "OwnCommit",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "owncommit.refreshStatus",
+        "title": "Refresh Status",
+        "category": "OwnCommit",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "owncommit.installHooks",
+        "title": "Install Git Hooks",
+        "category": "OwnCommit"
+      },
+      {
+        "command": "owncommit.uninstallHooks",
+        "title": "Uninstall Git Hooks",
+        "category": "OwnCommit"
+      },
+      {
+        "command": "owncommit.setPolicy",
+        "title": "Set Repository Policy",
+        "category": "OwnCommit"
+      },
+      {
+        "command": "owncommit.checkCommitMessage",
+        "title": "Check Commit Message",
+        "category": "OwnCommit",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "owncommit.cleanScmMessage",
+        "title": "Clean AI Attribution in Commit Message",
+        "category": "OwnCommit",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "owncommit.runDoctor",
+        "title": "Run Doctor",
+        "category": "OwnCommit"
+      },
+      {
+        "command": "owncommit.previewHistory",
+        "title": "Preview History Cleanup",
+        "category": "OwnCommit",
+        "icon": "$(history)"
+      },
+      {
+        "command": "owncommit.applyHistory",
+        "title": "Apply History Cleanup",
+        "category": "OwnCommit"
+      },
+      {
+        "command": "owncommit.rollbackHistory",
+        "title": "Roll Back Latest History Backup",
+        "category": "OwnCommit"
+      },
+      {
+        "command": "owncommit.showAuditLog",
+        "title": "Show Audit Log",
+        "category": "OwnCommit"
+      },
+      {
+        "command": "owncommit.showAdapterGuides",
+        "title": "Show AI Tool Disable Guides",
+        "category": "OwnCommit"
+      }
+    ],
+    "menus": {
+      "scm/title": [
+        {
+          "command": "owncommit.showMenu",
+          "when": "scmProvider == git",
+          "group": "navigation@1"
+        },
+        {
+          "command": "owncommit.cleanScmMessage",
+          "when": "scmProvider == git && owncommit.scmHasFindings",
+          "group": "navigation@2"
+        },
+        {
+          "command": "owncommit.openDashboard",
+          "when": "scmProvider == git",
+          "group": "owncommit@1"
+        },
+        {
+          "command": "owncommit.previewHistory",
+          "when": "scmProvider == git",
+          "group": "owncommit@2"
+        },
+        {
+          "command": "owncommit.checkCommitMessage",
+          "when": "scmProvider == git",
+          "group": "owncommit@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "OwnCommit",
+      "properties": {
+        "owncommit.binaryPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional explicit path to the owncommit CLI binary."
+        },
+        "owncommit.autoCheckScmInput": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically check the Source Control commit message box (debounced) for AI attribution footprints."
+        },
+        "owncommit.scmDebounceMs": {
+          "type": "number",
+          "default": 400,
+          "minimum": 100,
+          "maximum": 5000,
+          "description": "Debounce delay in milliseconds before running commit message checks on SCM edits."
+        },
+        "owncommit.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Display the OwnCommit protection indicator in the Status Bar."
+        },
+        "owncommit.installWithPrePush": {
+          "type": "boolean",
+          "default": false,
+          "description": "Include the pre-push hook (--with-pre-push) when installing Git hooks from the IDE."
+        },
+        "owncommit.auditLimit": {
+          "type": "number",
+          "default": 25,
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Maximum number of recent local audit entries loaded by the Audit Log command and Dashboard."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p tsconfig.json && node -e \"require('fs').writeFileSync('out/extension.js', ['module.exports = require(', JSON.stringify('./src/extension.js'), ');\\n'].join(''))\"",
+    "test": "node --test \"out/test/*.test.js\"",
+    "check": "tsc --noEmit -p tsconfig.json && npm run compile && npm test"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.7.0"
+  }
+}

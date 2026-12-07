@@ -1,0 +1,34 @@
+name: OwnCommit PR Attribution Guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  owncommit-guard:
+    name: Check commit & PR attribution
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with full PR history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run OwnCommit CI check
+        id: owncommit
+        # Inside the OwnCommit repository itself, './' invokes the root action.yml.
+        # In external repositories, reference the published action tag or commit SHA
+        # (or provide `binary-path` to skip building from source).
+        uses: ./
+        with:
+          base-ref: ${{ github.base_ref }}
+          # Optional overrides (otherwise read from .owncommit.toml):
+          # policy: "clean-disclose"
+          # fail-on: "policy"
+          # check-pr-body: "true"

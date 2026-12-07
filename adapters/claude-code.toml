@@ -1,0 +1,21 @@
+id = "claude-code-identity"
+tool = "claude-code"
+display_name = "Claude Code"
+version = "0.2.0"
+source_url = "https://docs.anthropic.com/en/docs/claude-code/settings"
+author_pattern = '(?:<[^>]*noreply@anthropic\.com>|\bclaude(?:[\s-]+code)?\[bot\])'
+trailer_pattern = '(?:<[^>]*noreply@anthropic\.com>|\bclaude(?:[\s-]+code)?\[bot\])'
+body_pattern = '^\s*(?:🤖\s*)?generated\s+with\s+\[?claude\s+code\]?(?:\([^)]*\))?\s*$'
+config_paths = [
+  "~/.claude/settings.json",
+  ".claude/settings.json",
+  ".claude/settings.local.json",
+]
+disable_instructions = 'In ~/.claude/settings.json or .claude/settings.local.json, set "attribution": { "commit": "", "pr": "" } (the legacy includeCoAuthoredBy key is deprecated).'
+disable_snippet = '''
+{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  }
+}'''

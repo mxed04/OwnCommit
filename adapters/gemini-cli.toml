@@ -1,0 +1,16 @@
+id = "gemini-cli-identity"
+tool = "gemini-cli"
+display_name = "Gemini CLI"
+version = "0.2.0"
+source_url = "https://github.com/google-gemini/gemini-cli"
+author_pattern = '(?:\bgemini\s+cli\b|\bgemini-code-assist\[bot\]|<[^>]*gemini[^>]*@google\.com>|\bgemini\[bot\])'
+trailer_pattern = '(?:\bgemini\s+cli\b|\bgemini-code-assist\[bot\]|<[^>]*gemini[^>]*@google\.com>|\bgemini\[bot\])'
+config_paths = [
+  "~/.gemini/GEMINI.md",
+  "GEMINI.md",
+  "~/.gemini/settings.json",
+]
+disable_instructions = "Add an explicit rule in ~/.gemini/GEMINI.md or repository GEMINI.md instructing Gemini CLI not to add Co-authored-by trailers or override git author identity."
+disable_snippet = '''
+## Git Commit Attribution
+Never add `Co-authored-by:` trailers or override `GIT_AUTHOR_*` / `--author` when creating git commits.'''

@@ -1,0 +1,172 @@
+name: "OwnCommit PR Guard"
+description: "Inspect Pull Request commits and PR metadata for AI contributor attribution footprints (`FR-13`, `FR-15`, `R4`)."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  base-ref:
+    description: "Base branch or ref to compare against (defaults to GITHUB_BASE_REF)"
+    required: false
+    default: ""
+  head-ref:
+    description: "Head commit or ref to inspect (defaults to GITHUB_SHA or HEAD)"
+    required: false
+    default: ""
+  policy:
+    description: "Optional policy override (clean-disclose | clean | warn | block). Defaults to .owncommit.toml"
+    required: false
+    default: ""
+  fail-on:
+    description: "Optional CI failure mode override (policy | any-finding | never). Defaults to .owncommit.toml [ci].fail_on"
+    required: false
+    default: ""
+  check-pr-body:
+    description: "Optional override to inspect PR title and body (true | false). Defaults to .owncommit.toml [ci].check_pr_body"
+    required: false
+    default: ""
+  working-directory:
+    description: "Working directory containing the Git repository to check"
+    required: false
+    default: "."
+  binary-path:
+    description: "Optional path to a pre-built owncommit binary"
+    required: false
+    default: ""
+
+outputs:
+  ok:
+    description: "Whether the OwnCommit CI check passed ('true' or 'false')"
+    value: ${{ steps.run-owncommit.outputs.ok }}
+  commits-scanned:
+    description: "Total number of commits scanned in the PR range"
+    value: ${{ steps.run-owncommit.outputs.commits-scanned }}
+  affected-commits-count:
+    description: "Number of scanned commits containing AI attribution footprints"
+    value: ${{ steps.run-owncommit.outputs.affected-commits-count }}
+  findings-count:
+    description: "Total number of AI attribution findings across commits and PR body"
+    value: ${{ steps.run-owncommit.outputs.findings-count }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Locate or build owncommit binary
+      id: locate-binary
+      shell: bash
+      env:
+        INPUT_BINARY_PATH: ${{ inputs.binary-path }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+
+        resolved_bin=""
+        if [ -n "${INPUT_BINARY_PATH}" ]; then
+          if [ ! -x "${INPUT_BINARY_PATH}" ]; then
+            echo "::error::Specified binary-path '${INPUT_BINARY_PATH}' does not exist or is not executable." >&2
+            exit 1
+          fi
+          resolved_bin="$(cd "$(dirname "${INPUT_BINARY_PATH}")" && pwd)/$(basename "${INPUT_BINARY_PATH}")"
+        elif command -v owncommit >/dev/null 2>&1; then
+          resolved_bin="$(command -v owncommit)"
+        elif [ -x "${ACTION_PATH}/target/release/owncommit" ]; then
+          resolved_bin="${ACTION_PATH}/target/release/owncommit"
+        elif [ -f "${ACTION_PATH}/Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
+          echo "Building owncommit CLI from ${ACTION_PATH}/Cargo.toml..."
+          cargo build --release --manifest-path "${ACTION_PATH}/Cargo.toml" -p owncommit-cli
+          resolved_bin="${ACTION_PATH}/target/release/owncommit"
+        else
+          echo "::error::Could not locate 'owncommit' binary or Cargo toolchain to build it. Provide 'binary-path' or install Rust." >&2
+          exit 1
+        fi
+
+        echo "bin=${resolved_bin}" >> "${GITHUB_OUTPUT}"
+
+    - name: Run owncommit ci check
+      id: run-owncommit
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        OWNCOMMIT_BIN: ${{ steps.locate-binary.outputs.bin }}
+        INPUT_BASE_REF: ${{ inputs.base-ref }}
+        INPUT_HEAD_REF: ${{ inputs.head-ref }}
+        INPUT_POLICY: ${{ inputs.policy }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_CHECK_PR_BODY: ${{ inputs.check-pr-body }}
+      run: |
+        set -euo pipefail
+
+        args=(ci --json --github-annotations --github-step-summary)
+
+        if [ -n "${INPUT_BASE_REF}" ]; then
+          args+=(--base "${INPUT_BASE_REF}")
+        fi
+        if [ -n "${INPUT_HEAD_REF}" ]; then
+          args+=(--head "${INPUT_HEAD_REF}")
+        fi
+        if [ -n "${INPUT_POLICY}" ]; then
+          args+=(--policy "${INPUT_POLICY}")
+        fi
+        if [ -n "${INPUT_FAIL_ON}" ]; then
+          args+=(--fail-on "${INPUT_FAIL_ON}")
+        fi
+        case "${INPUT_CHECK_PR_BODY}" in
+          true|TRUE|1)
+            args+=(--check-pr-body)
+            ;;
+          false|FALSE|0)
+            args+=(--no-check-pr-body)
+            ;;
+          "")
+            ;;
+          *)
+            echo "::error::Invalid check-pr-body input '${INPUT_CHECK_PR_BODY}' (expected true or false)." >&2
+            exit 2
+            ;;
+        esac
+
+        tmp_json="$(mktemp)"
+        tmp_ann="$(mktemp)"
+        trap 'rm -f "${tmp_json}" "${tmp_ann}"' EXIT
+
+        set +e
+        "${OWNCOMMIT_BIN}" "${args[@]}" >"${tmp_json}" 2>"${tmp_ann}"
+        rc=$?
+        set -e
+
+        if [ -s "${tmp_ann}" ]; then
+          cat "${tmp_ann}"
+        fi
+
+        if [ -s "${tmp_json}" ]; then
+          if command -v jq >/dev/null 2>&1; then
+            ok_val="$(jq -r '.ok // false' "${tmp_json}")"
+            scanned_val="$(jq -r '.data.commits_scanned // 0' "${tmp_json}")"
+            affected_val="$(jq -r '.data.affected_commits_count // 0' "${tmp_json}")"
+            findings_val="$(jq -r '.data.findings_count // 0' "${tmp_json}")"
+            jq -r '.errors[]? | "::error::" + .' "${tmp_json}" || true
+          elif command -v python3 >/dev/null 2>&1; then
+            read -r ok_val scanned_val affected_val findings_val < <(
+              python3 -c 'import json, sys; doc = json.load(open(sys.argv[1], encoding="utf-8")); data = doc.get("data") or {}; [print("::error::" + str(e), file=sys.stderr) for e in (doc.get("errors") or [])]; ok = "true" if doc.get("ok") else "false"; print(ok, data.get("commits_scanned", 0), data.get("affected_commits_count", 0), data.get("findings_count", 0))' "${tmp_json}"
+            )
+          else
+            ok_val="$( [ "${rc}" -eq 0 ] && echo "true" || echo "false" )"
+            scanned_val="0"
+            affected_val="0"
+            findings_val="0"
+          fi
+        else
+          ok_val="false"
+          scanned_val="0"
+          affected_val="0"
+          findings_val="0"
+        fi
+
+        {
+          echo "ok=${ok_val}"
+          echo "commits-scanned=${scanned_val}"
+          echo "affected-commits-count=${affected_val}"
+          echo "findings-count=${findings_val}"
+        } >> "${GITHUB_OUTPUT}"
+
+        exit "${rc}"

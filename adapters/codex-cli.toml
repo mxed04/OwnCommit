@@ -1,0 +1,16 @@
+id = "codex-cli-identity"
+tool = "codex-cli"
+display_name = "Codex CLI"
+version = "0.2.0"
+source_url = "https://github.com/openai/codex"
+author_pattern = '(?:<[^>]*codex@openai\.com>|\bcodex\[bot\]|\bopenai\s+codex\b|^\s*codex\s*<[^>]*@openai\.com>)'
+trailer_pattern = '(?:<[^>]*codex@openai\.com>|\bcodex\[bot\]|\bopenai\s+codex\b|^\s*codex\s*<[^>]*@openai\.com>)'
+config_paths = [
+  "~/.codex/config.toml",
+  ".codex/config.toml",
+]
+disable_instructions = "Leave [shell_environment_policy] in ~/.codex/config.toml without GIT_AUTHOR_* or GIT_COMMITTER_* overrides, and avoid adding Co-authored-by trailers in custom prompts or hooks."
+disable_snippet = '''
+[shell_environment_policy]
+# Do not override GIT_AUTHOR_NAME, GIT_AUTHOR_EMAIL, GIT_COMMITTER_NAME, or GIT_COMMITTER_EMAIL
+inherit = "all"'''

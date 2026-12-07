@@ -1,0 +1,19 @@
+id = "cursor-identity"
+tool = "cursor"
+display_name = "Cursor"
+version = "0.2.0"
+source_url = "https://docs.cursor.com/"
+author_pattern = '(?:\bcursor\s+agent\b|<[^>]*@cursor\.(?:com|sh|so)>|\bcursor\[bot\]|^\s*cursor\s*<[^>]*>)'
+trailer_pattern = '(?:\bcursor\s+agent\b|<[^>]*@cursor\.(?:com|sh|so)>|\bcursor\[bot\]|^\s*cursor\s*<[^>]*>)'
+body_pattern = '^\s*(?:🤖\s*)?(?:generated|made)\s+with\s+\[?cursor\]?(?:\([^)]*\))?\s*$'
+config_paths = [
+  "~/.cli-config.json",
+  "~/.config/Cursor/User/settings.json",
+]
+disable_instructions = 'In Cursor IDE, disable Cursor Settings > Agent > Attribution. In Cursor CLI (~/.cli-config.json), set "attribution": { "attributeCommitsToAgent": false }.'
+disable_snippet = '''
+{
+  "attribution": {
+    "attributeCommitsToAgent": false
+  }
+}'''

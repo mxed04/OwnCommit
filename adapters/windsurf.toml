@@ -1,0 +1,15 @@
+id = "windsurf-identity"
+tool = "windsurf"
+display_name = "Windsurf"
+version = "0.2.0"
+source_url = "https://docs.windsurf.com/"
+author_pattern = '(?:<[^>]*@(?:codeium|windsurf)\.com>|\bwindsurf\[bot\]|\bcodeium\[bot\])'
+trailer_pattern = '(?:<[^>]*@(?:codeium|windsurf)\.com>|\bwindsurf\[bot\]|\bcodeium\[bot\])'
+config_paths = [
+  ".windsurfrules",
+  "~/.codeium/windsurf/memories/global_rules.md",
+]
+disable_instructions = "Control commit attribution in .windsurfrules or global Windsurf rules so commits keep the user's configured git identity without AI Co-authored-by trailers."
+disable_snippet = '''
+# Git Commit Attribution
+Always commit using the user's configured git author identity and never add AI Co-authored-by trailers.'''
