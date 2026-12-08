@@ -97,7 +97,7 @@ flowchart LR
 
 ### 1. Install CLI from Release Archive (Linux / macOS / Windows)
 
-Prebuilt archives for `x86_64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, and `x86_64-pc-windows-msvc`—along with `SHA256SUMS.txt`—are published on the [GitHub Releases](https://github.com/mxcd04/OwnCommit/releases) page.
+Prebuilt archives for `x86_64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, and `x86_64-pc-windows-msvc`—along with `SHA256SUMS.txt`—are published on the [GitHub Releases](https://github.com/mxed04/OwnCommit/releases) page.
 
 On Linux and macOS, verify the checksum and install with [`scripts/install.sh`](scripts/install.sh):
 
@@ -199,7 +199,7 @@ Add the PR guard workflow (see [`.github/workflows/owncommit-pr.yml`](.github/wo
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- uses: mxcd04/OwnCommit@v1.0.0
+- uses: mxed04/OwnCommit@v1.0.0
   with:
     base-ref: ${{ github.base_ref }}
 ```
